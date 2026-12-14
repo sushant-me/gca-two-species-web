@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Gaurishankar two-species research — red panda & snow leopard</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<style>
+:root{--green:#1F3B2C;--gold:#C9A227;--ivory:#FAF8F3;--line:#E4E0D6;--grey:#6F6F63}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--ivory);color:#222}
+a{color:var(--green)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.hero{position:relative;height:430px;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;filter:brightness(.72)}
+.hero .inner{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 42px 0}
+.hero .kicker{display:inline-block;background:var(--gold);color:#1F3B2C;font-weight:700;font-size:.72rem;letter-spacing:1.6px;padding:6px 14px;border-radius:20px;margin-bottom:14px;width:max-content}
+.hero h1{color:#fff;font-size:clamp(1.9rem,3.6vw,3rem);margin:0 0 8px 0;letter-spacing:-.5px}
+.hero p{color:#e8efe8;max-width:680px;margin:0;font-weight:300;font-size:1.02rem}
+.hero .btns{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{background:var(--gold);color:#1F3B2C;font-weight:700;padding:12px 20px;border-radius:10px;text-decoration:none;font-size:.9rem}
+.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:-34px 0 30px 0;position:relative;z-index:5}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 8px 24px rgba(31,59,44,.07)}
+.stat .l{font-size:.7rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--grey)}
+.stat .v{font-size:1.55rem;font-weight:800;color:var(--green);margin-top:4px}
+h2{font-size:1.5rem;margin:34px 0 6px 0;color:var(--green)}
+.sub{color:var(--grey);margin:0 0 16px 0;font-size:.95rem}
+.species{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.card img{width:100%;height:220px;object-fit:cover}
+.card .body{padding:18px 20px}
+.card h3{margin:0;color:var(--green)}
+.card .latin{color:var(--grey);font-style:italic;font-size:.85rem;margin:2px 0 10px 0}
+.card .facts{font-size:.88rem;color:#3d473d;line-height:1.7}
+#map{height:520px;border-radius:16px;border:1px solid var(--line);z-index:1}
+.mapbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0 14px 0;font-size:.86rem;color:var(--grey)}
+.mapbar input[type=range]{width:190px}
+.legend{background:#fff;padding:10px 12px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:.78rem;line-height:1.6}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;border:1px solid #111}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.85rem}
+th,td{padding:9px 11px;border-bottom:1px solid #EEEAE0;text-align:left}
+th{background:#F3F0E8;font-weight:700;color:#2b3a2b}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#seasonMap{height:360px;border-radius:14px;border:1px solid var(--line);margin-top:12px;z-index:1}
+#seasonChart{height:340px}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin-bottom:8px;font-size:.86rem;display:flex;justify-content:space-between;gap:10px}
+.checks b{color:var(--green)}
+.dl{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 8px 0}
+footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 40px 0;color:var(--grey);font-size:.8rem}
+@media(max-width:860px){.stats{grid-template-columns:1fr 1fr}.species,.two,.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <img src="assets/himalaya1.jpg" alt="Himalayan forest"/>
+  <div class="inner wrap">
+    <span class="kicker">NTNC-GCAP · GAURISHANKAR CONSERVATION AREA · NEPAL</span>
+    <h1>Two-species conservation research</h1>
+    <p>Red panda habitat and corridors · snow leopard alpine habitat · built from open satellite data, four weeks of analysis, and a fully reproducible pipeline.</p>
+    <div class="btns">
+      <a class="btn" href="#map">Explore the interactive map</a>
+      <a class="btn ghost" href="assets/report.pdf" target="_blank">Read the report (PDF)</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="stats">
+    <div class="stat"><div class="l">Red panda core</div><div class="v">110.2 km²</div></div>
+    <div class="stat"><div class="l">Snow leopard habitat</div><div class="v">1,055.9 km²</div></div>
+    <div class="stat"><div class="l">Verified corridors</div><div class="v">48.2 km</div></div>
+    <div class="stat"><div class="l">Training samples</div><div class="v">25,000</div></div>
+  </section>
+
+  <h2>The two species</h2>
+  <p class="sub">One forest specialist, one alpine specialist — separated by elevation, managed together.</p>
+  <section class="species">
+    <div class="card">
+      <img src="assets/redpanda1.jpg" alt="Red panda"/>
+      <div class="body"><h3>Red panda</h3><div class="latin">Ailurus fulgens</div>
+        <div class="facts">Random Forest model · mean AUC <b>0.8339</b> · TSS <b>0.6735</b><br/>
+        26 verified presences · 5 km spatial cross-validation<br/>
+        Core habitat <b>110.2 km²</b> · 5 least-cost corridors</div></div>
+    </div>
+    <div class="card">
+      <img src="assets/snowleopard1.jpg" alt="Snow leopard"/>
+      <div class="body"><h3>Snow leopard</h3><div class="latin">Panthera uncia</div>
+        <div class="facts">Expert habitat screen · high class <b>1,055.9 km²</b><br/>
+        58 records gathered in Nepal · 2 inside GCA<br/>
+        Largest predicted zone <b>644.9 km²</b> at 4,521 m</div></div>
+    </div>
+  </section>
+
+  <h2 id="map">Interactive map</h2>
+  <p class="sub">Pan, zoom, switch layers, hover the dots. Green = red panda core patches, gold = snow leopard habitat zones.</p>
+  <div class="mapbar">
+    <label>Layer opacity <input id="opacity" type="range" min="0.2" max="1" step="0.05" value="0.8"/></label>
+    <span>Layers control is at the top-right of the map.</span>
+  </div>
+  <div id="map"></div>
+
+  <h2>Season timeline</h2>
+  <p class="sub">Six Sentinel-2 months (April 2025 – February 2026). Drag to see how vegetation changes between the forest belt and the alpine zone.</p>
+  <div class="grid2">
+    <div><div id="seasonChart"></div></div>
+    <div>
+      <label class="sub">Month: <b id="monthLabel">2026-02</b></label>
+      <input id="month" type="range" min="0" max="5" step="1" value="5" style="width:100%"/>
+      <div id="seasonMap"></div>
+    </div>
+  </div>
+
+  <h2>Where they can be found</h2>
+  <p class="sub">Predicted hotspots with area and mean elevation — the practical output for patrolling and restoration.</p>
+  <div class="two">
+    <div><h3 style="font-size:1rem;color:var(--green)">Red panda — core patches</h3><table id="rpTable"></table></div>
+    <div><h3 style="font-size:1rem;color:var(--green)">Snow leopard — habitat zones</h3><table id="slTable"></table></div>
+  </div>
+
+  <h2>Verification</h2>
+  <div class="grid2">
+    <div>
+      <ul class="checks">
+        <li><span>Dataset: 25,000 rows, 0 missing, 100% inside boundary</span><b>PASS</b></li>
+        <li><span>Raster re-reads: 6,000 / 6,000 matched</span><b>PASS</b></li>
+        <li><span>Model: mean AUC 0.8339, TSS 0.6735</span><b>PASS</b></li>
+        <li><span>Corridors: 77.3% forest vs 43.0% random</span><b>PASS</b></li>
+        <li><span>Seasonal NDVI: alpine decline confirmed</span><b>PASS</b></li>
+        <li><span>Field verification (24 points)</span><b>PENDING</b></li>
+      </ul>
+    </div>
+    <div>
+      <p class="sub">The full report (11 pages), the 25,000-row dataset and the code are open. Every claim in the paper is traceable to a file and a command.</p>
+      <div class="dl">
+        <a class="btn" href="assets/report.pdf" target="_blank">Report PDF</a>
+        <a class="btn" style="background:#2E6B4F;color:#fff" href="assets/training_25k.csv">Dataset CSV</a>
+        <a class="btn" style="background:#fff;color:#1F3B2C;border:1px solid var(--line)" href="https://github.com/sushant-me/gca-two-species-research" target="_blank">Code on GitHub</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Prepared by Aashika Pandey, Nepal Engineering College, for NTNC-GCAP, December 2026.
+    Data: Copernicus Sentinel-2, Copernicus DEM, ESA WorldCover, GBIF, iNaturalist, WDPA.
+    Wildlife photography: Pexels (free licence). Screening maps — field verification pending.
+  </footer>
+</main>
+
+<script>
+const OVERLAYS = {"rp": {"bounds": [[27.56449663201543, 85.7816725358747], [28.175580902414048, 86.5758884239146]], "file": "rp.png"}, "sl": {"bounds": [[27.56449663201543, 85.7816725358747], [28.175580902414048, 86.5758884239146]], "file": "sl.png"}, "zone": {"bounds": [[27.56449663201543, 85.7816725358747], [28.175580902414048, 86.5758884239146]], "file": "zone.png"}};
+const NDVI = {"ndvi": {"2025-04": {"bounds": [[27.56521869917692, 85.7816725358747], [28.175579632749336, 86.57548043188861]], "file": "ndvi_2025-04.png"}, "2025-06": {"bounds": [[27.56521869917692, 85.7816725358747], [28.175579632749336, 86.57548043188861]], "file": "ndvi_2025-06.png"}, "2025-08": {"bounds": [[27.56521869917692, 85.7816725358747], [28.175579632749336, 86.57548043188861]], "file": "ndvi_2025-08.png"}, "2025-10": {"bounds": [[27.56521869917692, 85.7816725358747], [28.175579632749336, 86.57548043188861]], "file": "ndvi_2025-10.png"}, "2025-12": {"bounds": [[27.56521869917692, 85.7816725358747], [28.175579632749336, 86.57548043188861]], "file": "ndvi_2025-12.png"}, "2026-02": {"bounds": [[27.56521869917692, 85.7816725358747], [28.175579632749336, 86.57548043188861]], "file": "ndvi_2026-02.png"}}};
+const SERIES = {"2025-04": {"red_panda_core": {"mean": 0.35, "n": 334}, "snow_leopard_zone": {"mean": 0.184, "n": 2210}, "background": {"mean": 0.324, "n": 3554}, "valid_fraction": 0.335}, "2025-06": {"red_panda_core": {"mean": 0.5, "n": 14}, "snow_leopard_zone": {"mean": 0.234, "n": 2215}, "background": {"mean": 0.431, "n": 657}, "valid_fraction": 0.238}, "2025-08": {"red_panda_core": {"mean": 0.445, "n": 29}, "snow_leopard_zone": null, "background": {"mean": 0.44, "n": 296}, "valid_fraction": 0.024}, "2025-10": {"red_panda_core": {"mean": 0.508, "n": 2}, "snow_leopard_zone": {"mean": 0.204, "n": 1841}, "background": {"mean": 0.38, "n": 498}, "valid_fraction": 0.15}, "2025-12": {"red_panda_core": {"mean": 0.272, "n": 2}, "snow_leopard_zone": {"mean": 0.107, "n": 2111}, "background": {"mean": 0.268, "n": 511}, "valid_fraction": 0.184}, "2026-02": {"red_panda_core": {"mean": 0.428, "n": 2}, "snow_leopard_zone": {"mean": 0.129, "n": 1664}, "background": {"mean": 0.287, "n": 500}, "valid_fraction": 0.153}};
+const HOTSPOTS = [];
+
+const map = L.map('map', {zoomControl:true}).setView([27.87, 86.22], 10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:18, attribution:'© OpenStreetMap'}).addTo(map);
+
+const rasterLayers = {};
+const overlayCtl = {};
+function addRaster(key, layerObj, label, opacity){
+  const img = L.imageOverlay('assets/'+layerObj.file, layerObj.bounds, {opacity:opacity});
+  img.addTo(map); rasterLayers[label]=img; overlayCtl[label]=img; return img;
+}
+addRaster('rp', OVERLAYS.rp, 'Red panda suitability', 0.8);
+const slLayer = addRaster('sl', OVERLAYS.sl, 'Snow leopard habitat', 0.0);
+const zoneLayer = addRaster('zone', OVERLAYS.zone, 'Multi-species zones', 0.0);
+L.control.layers(null, {
+  'Red panda suitability': rasterLayers['Red panda suitability'],
+  'Snow leopard habitat': rasterLayers['Snow leopard habitat'],
+  'Multi-species zones': rasterLayers['Multi-species zones']
+}, {collapsed:false}).addTo(map);
+setTimeout(()=>map.invalidateSize(), 600);
+
+fetch('assets/gca.geojson').then(r=>r.json()).then(g=>{
+  L.geoJSON(g,{style:{color:'#1F3B2C',weight:2.4,fill:false}}).addTo(map);
+});
+// hotspots
+fetch('assets/hotspots.geojson').then(r=>r.json()).then(g=>{
+  const hs = L.geoJSON(g,{pointToLayer:(f,latlng)=>L.circleMarker(latlng,{
+      radius:8,color:'#111',weight:1.4,fillOpacity:.95,
+      fillColor:f.properties.type==='red_panda_core'?'#1F3B2C':'#C9A227'}),
+    onEachFeature:(f,l)=>l.bindPopup(`<b>${f.properties.type.replaceAll('_',' ')}</b><br/>Area: ${f.properties.area_km2} km²<br/>Mean elevation: ${f.properties.mean_elev_m} m`)
+  }).addTo(map);
+  buildTables(g.features);
+});
+// records + corridors optional
+fetch('assets/sl_records.geojson').then(r=>r.json()).then(g=>{
+  L.geoJSON(g,{pointToLayer:(f,latlng)=>L.circleMarker(latlng,{radius:3,color:'#8C4A2F',fillOpacity:.8}),
+    onEachFeature:(f,l)=>l.bindPopup(`Snow leopard record · ${f.properties.source||''} ${f.properties.year||''}`)}).addTo(map);
+});
+fetch('assets/corridors.geojson').then(r=>r.json()).then(g=>{
+  L.geoJSON(g,{style:{color:'#D97706',weight:3.2}}).addTo(map);
+});
+
+const legend = L.control({position:'bottomleft'});
+legend.onAdd = function(){
+  const d=L.DomUtil.create('div','legend');
+  d.innerHTML='<b>Predicted hotspots</b><br/><span class="dot" style="background:#1F3B2C"></span>Red panda core<br/><span class="dot" style="background:#C9A227"></span>Snow leopard zone';
+  return d;
+};
+legend.addTo(map);
+
+document.getElementById('opacity').addEventListener('input', e=>{
+  const v=parseFloat(e.target.value);
+  Object.values(rasterLayers).forEach(l=>l.setOpacity(v));
+});
+
+function buildTables(features){
+  const rp=features.filter(f=>f.properties.type==='red_panda_core').sort((a,b)=>b.properties.area_km2-a.properties.area_km2);
+  const sl=features.filter(f=>f.properties.type==='snow_leopard_habitat').sort((a,b)=>b.properties.area_km2-a.properties.area_km2);
+  const head='<tr><th>Area (km²)</th><th>Mean elevation (m)</th><th>Latitude</th><th>Longitude</th></tr>';
+  document.getElementById('rpTable').innerHTML=head+rp.map(f=>{
+    const c=f.geometry.coordinates;
+    return `<tr><td>${f.properties.area_km2}</td><td>${f.properties.mean_elev_m}</td><td>${c[1].toFixed(3)}</td><td>${c[0].toFixed(3)}</td></tr>`;
+  }).join('');
+  document.getElementById('slTable').innerHTML=head+sl.map(f=>{
+    const c=f.geometry.coordinates;
+    return `<tr><td>${f.properties.area_km2}</td><td>${f.properties.mean_elev_m}</td><td>${c[1].toFixed(3)}</td><td>${c[0].toFixed(3)}</td></tr>`;
+  }).join('');
+}
+
+// season
+const months=Object.keys(NDVI.ndvi).sort();
+const smap=L.map('seasonMap').setView([27.87,86.22],10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(smap);
+let ndviLayer=null;
+function setMonth(i){
+  const m=months[i];
+  if(ndviLayer) smap.removeLayer(ndviLayer);
+  ndviLayer=L.imageOverlay('assets/'+NDVI.ndvi[m].file, NDVI.ndvi[m].bounds, {opacity:.8}).addTo(smap);
+  document.getElementById('monthLabel').textContent=m;
+}
+setMonth(months.length-1);
+setTimeout(()=>smap.invalidateSize(), 600);
+document.getElementById('month').max=months.length-1;
+document.getElementById('month').addEventListener('input',e=>setMonth(parseInt(e.target.value)));
+
+const zmap={red_panda_core:'Red panda core',snow_leopard_zone:'Snow leopard zone',background:'Background'};
+const traces=Object.keys(SERIES[months[0]]).filter(k=>k!=='valid_fraction').map(z=>({
+  x:months, y:months.map(m=>SERIES[m][z]?SERIES[m][z].mean:null), mode:'lines+markers', name:zmap[z]||z,
+  line:{color:z==='red_panda_core'?'#2E6B4F':(z==='snow_leopard_zone'?'#C9A227':'#9A9A8A'),width:2.4}
+}));
+Plotly.newPlot('seasonChart',traces,{margin:{l:50,r:10,t:10,b:40},paper_bgcolor:'#FAF8F3',plot_bgcolor:'#FAF8F3',
+  yaxis:{title:'NDVI'},xaxis:{title:'Month'},legend:{orientation:'h', y:-0.28, x:0}},{displayModeBar:false,responsive:true});
+</script>
+</body>
+</html>
